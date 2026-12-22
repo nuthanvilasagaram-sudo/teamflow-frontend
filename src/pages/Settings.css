@@ -1,81 +1,157 @@
-.settings-card {
+/* Profile Summary Card */
+.settings-profile-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 28px;
-    max-width: 720px;
+    padding: 24px;
     display: flex;
-    flex-direction: column;
-    gap: 28px;
+    align-items: center;
+    gap: 20px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    flex-wrap: wrap;
   }
   
-  .settings-section {
+  .settings-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .settings-profile-info {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid #f1f5f9;
+    gap: 4px;
   }
   
-  .settings-section:last-of-type {
-    border-bottom: none;
-    padding-bottom: 0;
+  .settings-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
   
-  .settings-heading {
-    font-size: 16px;
-    font-weight: 600;
+  .settings-profile-name {
+    font-size: 20px;
+    font-weight: 700;
     color: #0f172a;
     margin: 0;
   }
   
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
+  .settings-profile-meta {
+    font-size: 14px;
+    color: #475569;
+    margin: 0;
   }
   
-  .form-field {
+  .settings-profile-email {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+  
+  /* Settings Cards Layout */
+  .settings-layout {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #475569;
+    gap: 20px;
+    max-width: 820px;
   }
   
-  .form-field input {
+  .settings-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  
+  .settings-section-header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .settings-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+  }
+  
+  .settings-subheading {
+    font-size: 13px;
+    color: #64748b;
+    margin: 4px 0 0;
+  }
+  
+  .settings-card select {
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 14px;
     color: #0f172a;
+    background: #ffffff;
     outline: none;
-    transition: border-color 0.15s ease;
   }
   
-  .form-field input:focus {
+  .settings-card select:focus {
     border-color: #0d9488;
+  }
+  
+  /* Preference Toggle Rows */
+  .preferences-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
   
   .toggle-row {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: #334155;
+    align-items: flex-start;
+    gap: 12px;
     cursor: pointer;
+  }
+  
+  .toggle-row input[type='checkbox'] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: #0d9488;
+    cursor: pointer;
+  }
+  
+  .toggle-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  
+  .toggle-desc {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
   }
   
   .settings-actions {
     display: flex;
     align-items: center;
     gap: 14px;
+    padding-top: 6px;
   }
   
   .save-confirm {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     color: #0f766e;
   }
