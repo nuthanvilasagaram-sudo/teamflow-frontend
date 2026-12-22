@@ -1,0 +1,89 @@
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 20px;
+  }
+  
+  .member-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  
+  .member-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .member-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .member-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0;
+  }
+  
+  .member-title {
+    font-size: 13px;
+    color: #64748b;
+    margin: 2px 0 0;
+  }
+  
+  .member-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    gap: 8px;
+  }
+  
+  .member-email {
+    font-size: 12px;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  .role-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+  
+  .role-admin {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
+  
+  .role-member {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  
+  .role-viewer {
+    background: #f1f5f9;
+    color: #475569;
+  }

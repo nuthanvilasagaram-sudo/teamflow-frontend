@@ -1,0 +1,29 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.status-badge--to-do {
+  background: #eef1f4;
+  color: #44505e;
+}
+
+.status-badge--in-progress {
+  background: #e5f3f5;
+  color: #0c5c66;
+}
+
+.status-badge--review {
+  background: #fff4df;
+  color: #8a5600;
+}
+
+.status-badge--done {
+  background: #e7f6ee;
+  color: #17663d;
+}

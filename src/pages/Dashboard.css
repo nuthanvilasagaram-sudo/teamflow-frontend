@@ -1,0 +1,136 @@
+.dashboard__intro {
+  padding: 12px 0 20px;
+}
+
+.dashboard__eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.dashboard h1 {
+  margin-top: 4px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.dashboard__summary {
+  max-width: 58ch;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard__panels {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.panel {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.panel__header h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.panel__header p,
+.panel__empty,
+.project-list__meta,
+.task-list__meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel__empty {
+  margin-top: 16px;
+}
+
+.project-list,
+.task-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-list__item + .project-list__item,
+.task-list__item + .task-list__item {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.project-list__top,
+.task-list__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.project-list__name,
+.task-list__title {
+  font-weight: 650;
+}
+
+.project-list__percent {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.progress {
+  height: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7edf2;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0f6e7a, #1f8a96);
+}
+
+@media (max-width: 1100px) {
+  .dashboard__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .dashboard__panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard h1 {
+    font-size: 26px;
+  }
+
+  .dashboard__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .task-list__item {
+    flex-direction: column;
+  }
+}
