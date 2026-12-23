@@ -1,49 +1,8 @@
 import { useState, useMemo } from 'react';
+import { useTeamFlow } from '../hooks/useTeamFlow';
+import { useDebounce } from '../hooks/useDebounce';
 import StatusBadge from '../components/StatusBadge';
 import './Projects.css';
-
-const INITIAL_PROJECTS = [
-  {
-    id: 1,
-    name: 'Website Redesign',
-    lead: 'Maya Chen',
-    due: '2026-03-18',
-    progress: 72,
-    status: 'In Progress',
-    tasksOpen: 6,
-    tasksTotal: 21,
-  },
-  {
-    id: 2,
-    name: 'Mobile App Launch',
-    lead: 'Jordan Hale',
-    due: '2026-04-02',
-    progress: 45,
-    status: 'In Progress',
-    tasksOpen: 14,
-    tasksTotal: 26,
-  },
-  {
-    id: 3,
-    name: 'Q1 Marketing Campaign',
-    lead: 'Priya Shah',
-    due: '2026-03-28',
-    progress: 88,
-    status: 'In Review',
-    tasksOpen: 3,
-    tasksTotal: 25,
-  },
-  {
-    id: 4,
-    name: 'Client Onboarding Portal',
-    lead: 'Alex Rivera',
-    due: '2026-04-15',
-    progress: 31,
-    status: 'To Do',
-    tasksOpen: 11,
-    tasksTotal: 16,
-  },
-];
 
 const FILTERS = ['All', 'In Progress', 'In Review', 'To Do', 'Done'];
 const STATUS_OPTIONS = ['To Do', 'In Progress', 'In Review', 'Done'];
@@ -65,7 +24,8 @@ function formatDate(isoDate) {
 }
 
 export default function Projects({ searchQuery = '' }) {
-  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  const { projects, addProject, updateProject, deleteProject } = useTeamFlow();
+
   const [activeFilter, setActiveFilter] = useState('All');
   const [localSearch, setLocalSearch] = useState('');
 
@@ -77,19 +37,22 @@ export default function Projects({ searchQuery = '' }) {
   // Delete confirmation state
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const combinedSearch = (searchQuery || localSearch).trim().toLowerCase();
+  const debouncedSearch = useDebounce(
+    (searchQuery || localSearch).trim().toLowerCase(),
+    200
+  );
 
   const filteredProjects = useMemo(() => {
     return projects.filter((project) => {
       const matchesStatus =
         activeFilter === 'All' || project.status === activeFilter;
       const matchesSearch =
-        !combinedSearch ||
-        project.name.toLowerCase().includes(combinedSearch) ||
-        project.lead.toLowerCase().includes(combinedSearch);
+        !debouncedSearch ||
+        project.name.toLowerCase().includes(debouncedSearch) ||
+        project.lead.toLowerCase().includes(debouncedSearch);
       return matchesStatus && matchesSearch;
     });
-  }, [projects, activeFilter, combinedSearch]);
+  }, [projects, activeFilter, debouncedSearch]);
 
   function openCreateModal() {
     setEditingId(null);
@@ -136,23 +99,19 @@ export default function Projects({ searchQuery = '' }) {
     const safeOpen = Math.min(Math.max(0, form.tasksOpen), safeTotal);
     const safeProgress = Math.min(100, Math.max(0, form.progress));
 
+    const payload = {
+      ...form,
+      name: form.name.trim(),
+      lead: form.lead.trim(),
+      tasksTotal: safeTotal,
+      tasksOpen: safeOpen,
+      progress: safeProgress,
+    };
+
     if (editingId !== null) {
-      setProjects((prev) =>
-        prev.map((p) =>
-          p.id === editingId
-            ? { ...p, ...form, tasksTotal: safeTotal, tasksOpen: safeOpen, progress: safeProgress }
-            : p
-        )
-      );
+      updateProject(editingId, payload);
     } else {
-      const newProject = {
-        id: Date.now(),
-        ...form,
-        tasksTotal: safeTotal,
-        tasksOpen: safeOpen,
-        progress: safeProgress,
-      };
-      setProjects((prev) => [newProject, ...prev]);
+      addProject(payload);
     }
 
     closeModal();
@@ -160,7 +119,7 @@ export default function Projects({ searchQuery = '' }) {
 
   function confirmDelete() {
     if (!deleteTarget) return;
-    setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+    deleteProject(deleteTarget.id);
     setDeleteTarget(null);
   }
 

@@ -1,80 +1,10 @@
 import { useState, useMemo } from 'react';
+import { useTeamFlow } from '../hooks/useTeamFlow';
+import { useDebounce } from '../hooks/useDebounce';
 import './MyTasks.css';
-
-const TEAM_MEMBERS = [
-  'Avery Quinn',
-  'Maya Chen',
-  'Jordan Hale',
-  'Priya Shah',
-  'Alex Rivera',
-];
-
-const PROJECT_OPTIONS = [
-  'Website Redesign',
-  'Mobile App Launch',
-  'Q1 Marketing Campaign',
-  'Client Onboarding Portal',
-];
 
 const STATUS_COLUMNS = ['To Do', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['High', 'Medium', 'Low'];
-
-const INITIAL_TASKS = [
-  {
-    id: 1,
-    title: 'Finalize homepage wireframes',
-    project: 'Website Redesign',
-    assignee: 'Maya Chen',
-    priority: 'High',
-    due: '2026-12-23',
-    status: 'In Progress',
-  },
-  {
-    id: 2,
-    title: 'Review the tasks API contract',
-    project: 'Client Onboarding Portal',
-    assignee: 'Jordan Hale',
-    priority: 'High',
-    due: '2026-12-24',
-    status: 'To Do',
-  },
-  {
-    id: 3,
-    title: 'Write Friday sprint retro notes',
-    project: 'Mobile App Launch',
-    assignee: 'Alex Rivera',
-    priority: 'Low',
-    due: '2026-12-27',
-    status: 'To Do',
-  },
-  {
-    id: 4,
-    title: 'Ship notification preferences',
-    project: 'Mobile App Launch',
-    assignee: 'Priya Shah',
-    priority: 'Medium',
-    due: '2026-12-20',
-    status: 'Completed',
-  },
-  {
-    id: 5,
-    title: 'Set up Supabase auth middleware',
-    project: 'Client Onboarding Portal',
-    assignee: 'Avery Quinn',
-    priority: 'High',
-    due: '2026-12-25',
-    status: 'In Progress',
-  },
-];
-
-const EMPTY_FORM = {
-  title: '',
-  project: PROJECT_OPTIONS[0],
-  assignee: TEAM_MEMBERS[0],
-  priority: 'Medium',
-  due: '',
-  status: 'To Do',
-};
 
 function formatDate(isoDate) {
   if (!isoDate) return 'No deadline';
@@ -83,21 +13,40 @@ function formatDate(isoDate) {
 }
 
 export default function MyTasks({ searchQuery = '' }) {
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
-  const [viewMode, setViewMode] = useState('board'); // 'board' | 'list'
+  const {
+    tasks,
+    projects,
+    members,
+    preferences,
+    addTask,
+    updateTaskStatus,
+    deleteTask,
+  } = useTeamFlow();
+
+  const [viewMode, setViewMode] = useState(preferences.defaultTaskView || 'board'); // 'board' | 'list'
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
   const [localSearch, setLocalSearch] = useState('');
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState({
+    title: '',
+    project: projects[0]?.name || '',
+    assignee: members[0]?.name || '',
+    priority: 'Medium',
+    due: '',
+    status: 'To Do',
+  });
 
   // Drag-and-drop state for Kanban
   const [draggedTaskId, setDraggedTaskId] = useState(null);
   const [dragOverColumn, setDragOverColumn] = useState(null);
 
-  const combinedSearch = (searchQuery || localSearch).trim().toLowerCase();
+  const debouncedSearch = useDebounce(
+    (searchQuery || localSearch).trim().toLowerCase(),
+    200
+  );
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
@@ -106,24 +55,32 @@ export default function MyTasks({ searchQuery = '' }) {
       const matchesPriority =
         priorityFilter === 'All' || task.priority === priorityFilter;
       const matchesSearch =
-        !combinedSearch ||
-        task.title.toLowerCase().includes(combinedSearch) ||
-        task.project.toLowerCase().includes(combinedSearch) ||
-        task.assignee.toLowerCase().includes(combinedSearch);
+        !debouncedSearch ||
+        task.title.toLowerCase().includes(debouncedSearch) ||
+        task.project.toLowerCase().includes(debouncedSearch) ||
+        task.assignee.toLowerCase().includes(debouncedSearch);
       return matchesStatus && matchesPriority && matchesSearch;
     });
-  }, [tasks, statusFilter, priorityFilter, combinedSearch]);
+  }, [tasks, statusFilter, priorityFilter, debouncedSearch]);
+
+  function openCreateModal() {
+    setForm({
+      title: '',
+      project: projects[0]?.name || '',
+      assignee: members[0]?.name || '',
+      priority: 'Medium',
+      due: '',
+      status: 'To Do',
+    });
+    setIsModalOpen(true);
+  }
 
   function handleStatusChange(taskId, newStatus) {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === taskId ? { ...task, status: newStatus } : task
-      )
-    );
+    updateTaskStatus(taskId, newStatus);
   }
 
   function handleDeleteTask(taskId) {
-    setTasks((prev) => prev.filter((task) => task.id !== taskId));
+    deleteTask(taskId);
   }
 
   function handleFormChange(e) {
@@ -135,13 +92,10 @@ export default function MyTasks({ searchQuery = '' }) {
     e.preventDefault();
     if (!form.title.trim()) return;
 
-    const newTask = {
-      id: Date.now(),
+    addTask({
       ...form,
       title: form.title.trim(),
-    };
-    setTasks((prev) => [newTask, ...prev]);
-    setForm(EMPTY_FORM);
+    });
     setIsModalOpen(false);
   }
 
@@ -202,7 +156,7 @@ export default function MyTasks({ searchQuery = '' }) {
           <button
             className="btn-primary"
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={openCreateModal}
           >
             + New Task
           </button>
@@ -440,9 +394,9 @@ export default function MyTasks({ searchQuery = '' }) {
                     value={form.project}
                     onChange={handleFormChange}
                   >
-                    {PROJECT_OPTIONS.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.name}>
+                        {p.name}
                       </option>
                     ))}
                   </select>
@@ -455,9 +409,9 @@ export default function MyTasks({ searchQuery = '' }) {
                     value={form.assignee}
                     onChange={handleFormChange}
                   >
-                    {TEAM_MEMBERS.map((member) => (
-                      <option key={member} value={member}>
-                        {member}
+                    {members.map((member) => (
+                      <option key={member.id} value={member.name}>
+                        {member.name}
                       </option>
                     ))}
                   </select>

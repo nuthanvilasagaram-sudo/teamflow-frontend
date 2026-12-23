@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { useTeamFlow } from '../hooks/useTeamFlow';
+import { useDebounce } from '../hooks/useDebounce';
 import './Team.css';
 
 const ROLE_DEFINITIONS = {
@@ -31,49 +33,6 @@ const ROLE_DEFINITIONS = {
   },
 };
 
-const INITIAL_MEMBERS = [
-  {
-    id: 1,
-    name: 'Avery Quinn',
-    email: 'avery@northwind.studio',
-    role: 'ADMIN',
-    title: 'Workspace Owner',
-    initials: 'AQ',
-  },
-  {
-    id: 2,
-    name: 'Maya Chen',
-    email: 'maya@northwind.studio',
-    role: 'ADMIN',
-    title: 'Lead Designer',
-    initials: 'MC',
-  },
-  {
-    id: 3,
-    name: 'Jordan Hale',
-    email: 'jordan@northwind.studio',
-    role: 'MEMBER',
-    title: 'Full-Stack Engineer',
-    initials: 'JH',
-  },
-  {
-    id: 4,
-    name: 'Priya Shah',
-    email: 'priya@northwind.studio',
-    role: 'MEMBER',
-    title: 'Frontend Engineer',
-    initials: 'PS',
-  },
-  {
-    id: 5,
-    name: 'Alex Rivera',
-    email: 'alex@northwind.studio',
-    role: 'VIEWER',
-    title: 'Product Stakeholder',
-    initials: 'AR',
-  },
-];
-
 const EMPTY_FORM = {
   name: '',
   email: '',
@@ -91,7 +50,8 @@ function getInitials(name) {
 }
 
 export default function Team({ searchQuery = '' }) {
-  const [members, setMembers] = useState(INITIAL_MEMBERS);
+  const { members, addMember } = useTeamFlow();
+
   const [roleFilter, setRoleFilter] = useState('All');
   const [localSearch, setLocalSearch] = useState('');
 
@@ -99,19 +59,22 @@ export default function Team({ searchQuery = '' }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const combinedSearch = (searchQuery || localSearch).trim().toLowerCase();
+  const debouncedSearch = useDebounce(
+    (searchQuery || localSearch).trim().toLowerCase(),
+    200
+  );
 
   const filteredMembers = useMemo(() => {
     return members.filter((member) => {
       const matchesRole = roleFilter === 'All' || member.role === roleFilter;
       const matchesSearch =
-        !combinedSearch ||
-        member.name.toLowerCase().includes(combinedSearch) ||
-        member.email.toLowerCase().includes(combinedSearch) ||
-        member.title.toLowerCase().includes(combinedSearch);
+        !debouncedSearch ||
+        member.name.toLowerCase().includes(debouncedSearch) ||
+        member.email.toLowerCase().includes(debouncedSearch) ||
+        member.title.toLowerCase().includes(debouncedSearch);
       return matchesRole && matchesSearch;
     });
-  }, [members, roleFilter, combinedSearch]);
+  }, [members, roleFilter, debouncedSearch]);
 
   function handleFormChange(e) {
     const { name, value } = e.target;
@@ -122,16 +85,14 @@ export default function Team({ searchQuery = '' }) {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim()) return;
 
-    const newMember = {
-      id: Date.now(),
+    addMember({
       name: form.name.trim(),
       email: form.email.trim(),
       title: form.title.trim() || ROLE_DEFINITIONS[form.role].summary,
       role: form.role,
       initials: getInitials(form.name),
-    };
+    });
 
-    setMembers((prev) => [newMember, ...prev]);
     setForm(EMPTY_FORM);
     setIsModalOpen(false);
   }

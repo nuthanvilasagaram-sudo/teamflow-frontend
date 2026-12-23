@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useTeamFlow } from '../hooks/useTeamFlow';
 import './Settings.css';
 
 function getInitials(name) {
@@ -11,32 +12,28 @@ function getInitials(name) {
 }
 
 export default function Settings() {
-  const [profile, setProfile] = useState({
-    fullName: 'Avery Quinn',
-    email: 'avery@northwind.studio',
-    title: 'Workspace Owner',
-    workspaceName: 'Northwind Studio',
-    role: 'ADMIN',
-  });
+  const { profile, preferences, updateProfile, updatePreferences } = useTeamFlow();
 
-  const [preferences, setPreferences] = useState({
-    defaultTaskView: 'board',
-    theme: 'light',
-    emailAlerts: true,
-    deadlineReminders: true,
-    compactMode: false,
-  });
-
+  const [profileForm, setProfileForm] = useState(profile);
+  const [prefForm, setPrefForm] = useState(preferences);
   const [savedSection, setSavedSection] = useState('');
+
+  useEffect(() => {
+    setProfileForm(profile);
+  }, [profile]);
+
+  useEffect(() => {
+    setPrefForm(preferences);
+  }, [preferences]);
 
   function handleProfileChange(e) {
     const { name, value } = e.target;
-    setProfile((prev) => ({ ...prev, [name]: value }));
+    setProfileForm((prev) => ({ ...prev, [name]: value }));
   }
 
   function handlePrefChange(e) {
     const { name, type, checked, value } = e.target;
-    setPreferences((prev) => ({
+    setPrefForm((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
@@ -49,12 +46,18 @@ export default function Settings() {
 
   function handleAccountSubmit(e) {
     e.preventDefault();
-    if (!profile.fullName.trim() || !profile.email.trim()) return;
+    if (!profileForm.fullName.trim() || !profileForm.email.trim()) return;
+    updateProfile({
+      ...profileForm,
+      fullName: profileForm.fullName.trim(),
+      email: profileForm.email.trim(),
+    });
     showSaved('account');
   }
 
   function handlePreferencesSubmit(e) {
     e.preventDefault();
+    updatePreferences(prefForm);
     showSaved('preferences');
   }
 
@@ -71,16 +74,18 @@ export default function Settings() {
 
       {/* User Profile Summary Card */}
       <section className="settings-profile-card">
-        <div className="settings-avatar">{getInitials(profile.fullName) || 'TF'}</div>
+        <div className="settings-avatar">
+          {getInitials(profileForm.fullName) || 'TF'}
+        </div>
         <div className="settings-profile-info">
           <div className="settings-profile-top">
-            <h2 className="settings-profile-name">{profile.fullName}</h2>
-            <span className="role-badge role-admin">{profile.role}</span>
+            <h2 className="settings-profile-name">{profileForm.fullName}</h2>
+            <span className="role-badge role-admin">{profileForm.role}</span>
           </div>
           <p className="settings-profile-meta">
-            {profile.title} &middot; {profile.workspaceName}
+            {profileForm.title} &middot; {profileForm.workspaceName}
           </p>
-          <p className="settings-profile-email">{profile.email}</p>
+          <p className="settings-profile-email">{profileForm.email}</p>
         </div>
       </section>
 
@@ -101,7 +106,7 @@ export default function Settings() {
                 type="text"
                 name="fullName"
                 required
-                value={profile.fullName}
+                value={profileForm.fullName}
                 onChange={handleProfileChange}
               />
             </label>
@@ -111,7 +116,7 @@ export default function Settings() {
               <input
                 type="text"
                 name="title"
-                value={profile.title}
+                value={profileForm.title}
                 onChange={handleProfileChange}
               />
             </label>
@@ -124,7 +129,7 @@ export default function Settings() {
                 type="email"
                 name="email"
                 required
-                value={profile.email}
+                value={profileForm.email}
                 onChange={handleProfileChange}
               />
             </label>
@@ -134,7 +139,7 @@ export default function Settings() {
               <input
                 type="text"
                 name="workspaceName"
-                value={profile.workspaceName}
+                value={profileForm.workspaceName}
                 onChange={handleProfileChange}
               />
             </label>
@@ -164,7 +169,7 @@ export default function Settings() {
               <span>Default Tasks View</span>
               <select
                 name="defaultTaskView"
-                value={preferences.defaultTaskView}
+                value={prefForm.defaultTaskView}
                 onChange={handlePrefChange}
               >
                 <option value="board">Kanban Board</option>
@@ -176,7 +181,7 @@ export default function Settings() {
               <span>Appearance</span>
               <select
                 name="theme"
-                value={preferences.theme}
+                value={prefForm.theme}
                 onChange={handlePrefChange}
               >
                 <option value="light">Light</option>
@@ -191,7 +196,7 @@ export default function Settings() {
               <input
                 type="checkbox"
                 name="emailAlerts"
-                checked={preferences.emailAlerts}
+                checked={prefForm.emailAlerts}
                 onChange={handlePrefChange}
               />
               <div>
@@ -206,7 +211,7 @@ export default function Settings() {
               <input
                 type="checkbox"
                 name="deadlineReminders"
-                checked={preferences.deadlineReminders}
+                checked={prefForm.deadlineReminders}
                 onChange={handlePrefChange}
               />
               <div>
@@ -221,7 +226,7 @@ export default function Settings() {
               <input
                 type="checkbox"
                 name="compactMode"
-                checked={preferences.compactMode}
+                checked={prefForm.compactMode}
                 onChange={handlePrefChange}
               />
               <div>
